@@ -88,17 +88,25 @@ class InteriorDesignClient:
             logger.info(f"使用负面提示词: {negative_prompt}")
             
             # --- 动态计算 prompt_strength ---
-            # 1. 设定默认基础值 (适合客厅、卧室等大面积需要软装的区域)
-            target_strength = 0.55
+            # 定义房间分组
+            furniture_heavy_rooms = ["living room", "bedroom", "dining room", "empty room", "study"]
+            structure_heavy_rooms = ["kitchen", "bathroom", "laundry"]
             
-            # 2. 针对高结构化房间的强制降级 (最优先)
-            # 厨房和浴室结构不能动，只能在表面加装饰，所以给极低的值
-            if standardized_room_type in ["kitchen", "bathroom"]:
-                target_strength = 0.2  # 极端降低强度至0.2，AI几乎没有权限修改原图像素
+            # 1. 根据房间类型设置基础强度
+            if standardized_room_type in structure_heavy_rooms:
+                # 厨房/浴室等固定硬装房间：严防死守，只允许微调
+                target_strength = 0.35  # 保护橱柜和瓷砖不被重绘
+            else:
+                # 客厅/卧室等需要添加家具的房间：给予自由，允许无中生有
+                target_strength = 0.55  # 只有这样 AI 才有足够的"额度"在空地上画出沙发和床
+                
+                # 如果是 Empty Room，给予更高强度以允许更多创意
+                if standardized_room_type == "empty room":
+                    target_strength = 0.6
             
-            # 3. 针对特定风格的微调 (次优先)
-            # 如果不是厨卫，但是是遗产风格，稍微降低一点以保护石膏线
-            elif style.lower() == "au_heritage":
+            # 2. 针对特定风格的微调
+            # 如果是遗产风格，稍微降低一点以保护老细节
+            if style.lower() == "au_heritage" and target_strength > 0.45:
                 target_strength = 0.45
             
             logger.info(f"使用 prompt_strength: {target_strength}")
