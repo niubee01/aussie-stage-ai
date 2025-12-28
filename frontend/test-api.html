@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>API测试</title>
+</head>
+<body>
+    <h1>API测试页面</h1>
+    <button onclick="testBackendAPI()">测试后端API</button>
+    <button onclick="testFrontendAPI()">测试前端代理API</button>
+    <div id="result"></div>
+
+    <script>
+        function log(message) {
+            document.getElementById('result').innerHTML += `<p>${message}</p>`;
+            console.log(message);
+        }
+
+        function testBackendAPI() {
+            log('开始测试后端API...');
+            
+            // 创建一个简单的测试文件
+            const blob = new Blob(['test'], { type: 'text/plain' });
+            const file = new File([blob], 'test.txt');
+            
+            const formData = new FormData();
+            formData.append('image', file);
+            formData.append('style', 'modern_apartment');
+            
+            fetch('http://localhost:8000/api/v1/stage_image', {
+                method: 'POST',
+                body: formData
+            })
+            .then(response => {
+                log(`后端API响应状态: ${response.status}`);
+                return response.json();
+            })
+            .then(data => {
+                log(`后端API响应数据: ${JSON.stringify(data)}`);
+            })
+            .catch(error => {
+                log(`后端API错误: ${error.message}`);
+                log(`错误详情: ${JSON.stringify(error)}`);
+            });
+        }
+
+        function testFrontendAPI() {
+            log('开始测试前端代理API...');
+            
+            // 创建一个简单的测试文件
+            const blob = new Blob(['test'], { type: 'text/plain' });
+            const file = new File([blob], 'test.txt');
+            
+            const formData = new FormData();
+            formData.append('image', file);
+            formData.append('style', 'modern_apartment');
+            
+            fetch('/api/v1/stage_image', {
+                method: 'POST',
+                body: formData
+            })
+            .then(response => {
+                log(`前端代理API响应状态: ${response.status}`);
+                return response.json();
+            })
+            .then(data => {
+                log(`前端代理API响应数据: ${JSON.stringify(data)}`);
+            })
+            .catch(error => {
+                log(`前端代理API错误: ${error.message}`);
+                log(`错误详情: ${JSON.stringify(error)}`);
+            });
+        }
+    </script>
+</body>
+</html>

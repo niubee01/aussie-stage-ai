@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>API Test</title>
+</head>
+<body>
+    <h1>Test API</h1>
+    <form action="http://localhost:8000/api/v1/stage_image" method="POST" enctype="multipart/form-data">
+        <input type="file" name="file" required>
+        <select name="style" required>
+            <option value="modern">Modern</option>
+            <option value="scandinavian">Scandinavian</option>
+            <option value="industrial">Industrial</option>
+        </select>
+        <button type="submit">Submit</button>
+    </form>
+</body>
+</html>

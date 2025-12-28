@@ -1,0 +1,63 @@
+# 环境变量文件
+.env
+.env.local
+.env.development.local
+.env.test.local
+.env.production.local
+
+# Python缓存
+__pycache__/
+*.py[cod]
+*$py.class
+
+# 虚拟环境
+venv/
+env/
+
+# macOS系统文件
+.DS_Store
+
+# Windows系统文件
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+
+# 前端构建文件
+dist/
+build/
+.next/
+out/
+
+# 前端依赖
+node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+lerna-debug.log*
+
+# IDE和编辑器文件
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# 日志文件
+logs/
+*.log
+
+# 测试文件
+coverage/
+.nyc_output/
+
+# 临时文件
+*.tmp
+*.temp
+.temp/
+.tmp/
+
+# 数据库文件
+*.db
+*.sqlite
+*.sqlite3
