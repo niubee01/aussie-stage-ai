@@ -25,7 +25,8 @@ logger = logging.getLogger(__name__)
 async def stage_image_endpoint(
     request: Request,
     file: UploadFile = File(..., description="空房间图片"),
-    style: str = Form(..., description="风格参数")
+    style: str = Form(..., description="风格参数"),
+    room_type: str = Form("Living Room", description="房间类型")
 ):
     """
     图片场景生成接口
@@ -58,7 +59,8 @@ async def stage_image_endpoint(
             logger.info("调用 AI API 生成虚拟软装...")
             result = await stage_image(
                 image_file_path=temp_file_path,
-                style=style
+                style=style,
+                room_type=room_type
             )
             
             # 返回结果

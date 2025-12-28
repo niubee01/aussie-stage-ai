@@ -15,6 +15,15 @@ STYLE_MAPPING = {
     'bohemian': 'eclectic mix of patterns, colorful textiles, plants, vintage furniture, relaxed atmosphere'
 }
 
+# 房间类型增强词典
+room_keywords = {
+    "Kitchen": "kitchen interior, kitchen island, cabinets, stone benchtop, sink, tap, appliances, fridge space, cooking area",
+    "Bedroom": "bedroom interior, bed, wardrobe, bedside table, cozy, sleeping area",
+    "Bathroom": "bathroom interior, vanity, mirror, shower screen, tiles, toilet, basin",
+    "Living Room": "living room interior, sofa, coffee table, TV unit, lounge area",
+    "Dining Room": "dining room interior, dining table, dining chairs, pendant light"
+}
+
 def generate_prompt(room_type: str, style_key: str, lora_trigger_word: str = None) -> str:
     """
     生成提示词
@@ -32,17 +41,32 @@ def generate_prompt(room_type: str, style_key: str, lora_trigger_word: str = Non
         raise ValueError(f"Style key '{style_key}' not found in STYLE_MAPPING")
     
     # 获取基础风格描述
-    style_description = STYLE_MAPPING[style_key]
+    user_style = STYLE_MAPPING[style_key]
     
-    # 处理 bedroom 特殊逻辑：将 sofa 替换为 bed
-    if room_type == "bedroom":
-        style_description = style_description.replace("sofa", "bed")
+    # 获取房间专属关键词
+    specific_keywords = room_keywords.get(room_type, "interior room")
     
-    # 构建最终提示词
-    prompt = f"A beautifully staged {room_type} with {style_description}. Photorealistic rendering."
+    # 构建最终 Prompt
+    # 格式：[风格] + [房间类型关键词] + [通用修饰词]
+    final_prompt = f"{user_style} style, {specific_keywords}, interior design, 8k, photorealistic, keep original window size, maintain room structure, fully renovated"
     
-    # 如果提供了 LoRA 触发词，添加到提示词中
-    if lora_trigger_word:
-        prompt = f"{lora_trigger_word}, {prompt}"
+    return final_prompt
+
+def generate_negative_prompt(room_type: str) -> str:
+    """
+    生成负向提示词
     
-    return prompt
+    Args:
+        room_type: 房间类型
+        
+    Returns:
+        负向提示词
+    """
+    # 基础负向提示词
+    negative_prompt = "structural changes, window changes, new windows, removing doors, remodeling walls, fake window, window on wall, curtains on solid wall, extra windows, illusionary window, window frame on wall, lowres, blurry, ugly, deformed"
+    
+    # 如果是厨房，强制加强负向提示词，防止画椅子
+    if room_type == "Kitchen":
+        negative_prompt += ", dining chairs around island, sofa, bed, fabric, messy"
+    
+    return negative_prompt

@@ -224,14 +224,26 @@
         <div class="style-selector">
             <label for="styleSelect">选择风格：</label>
             <select id="styleSelect">
-                <option value="modern_coastal">Modern Coastal / Hampton (澳洲沿海汉普顿风)</option>
-                <option value="au_heritage">Australian Heritage (澳洲复古/遗产风格)</option>
-                <option value="melbourne_industrial">Melbourne Industrial (墨尔本工业风)</option>
-                <option value="japandi">Japandi (日式北欧极简)</option>
-                <option value="mid_century">Mid-Century Modern (中世纪现代复古)</option>
-                <option value="scandi">Scandi Minimalist (北欧极简)</option>
-                <option value="luxury_contemporary">Contemporary Luxury (现代奢华公寓)</option>
-                <option value="boho_chic">Boho Chic (波西米亚度假风)</option>
+                <option value="modern_apartment">现代公寓</option>
+                <option value="coastal_vibe">海滨风格</option>
+                <option value="industrial_loft">工业风阁楼</option>
+                <option value="hamptons_style">汉普顿风格</option>
+                <option value="scandinavian">北欧风格</option>
+                <option value="mid_century_modern">中世纪现代</option>
+                <option value="bohemian">波西米亚</option>
+                <option value="clayton_student">学生公寓</option>
+            </select>
+        </div>
+        
+        <div class="style-selector">
+            <label for="roomTypeSelect">选择房间类型：</label>
+            <select id="roomTypeSelect">
+                <option value="Living Room">客厅 (Living Room)</option>
+                <option value="Bedroom">卧室 (Bedroom)</option>
+                <option value="Kitchen">厨房 (Kitchen)</option>
+                <option value="Bathroom">浴室 (Bathroom)</option>
+                <option value="Dining Room">餐厅 (Dining Room)</option>
+                <option value="Empty Room">空房间 (Empty Room)</option>
             </select>
         </div>
         
@@ -447,6 +459,7 @@
                             const formData = new FormData();
                             formData.append('file', task.file);
                             formData.append('style', document.getElementById('styleSelect').value);
+                            formData.append('room_type', document.getElementById('roomTypeSelect').value);
                             
                             // 强制等待当前请求完成，再开始下一个
                             const response = await fetch('http://localhost:8000/api/v1/stage_image', {

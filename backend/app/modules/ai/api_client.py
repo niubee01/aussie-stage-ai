@@ -140,14 +140,36 @@ class InteriorDesignClient:
             
             "luxury_contemporary": "High-end modern apartment, Australian luxury real estate, marble stone benchtops, soft natural light, designer furniture, track lighting, sophisticated, expensive look",
             
-            "boho_chic": "Bohemian chic interior, rattan furniture, macrame decorations, many indoor plants, layered rugs, warm earth tones, relaxed atmosphere"
+            "boho_chic": "Bohemian chic interior, rattan furniture, macrame decorations, many indoor plants, layered rugs, warm earth tones, relaxed atmosphere",
+            
+            "clayton_student": "minimalist IKEA style, budget friendly, single bed, study desk, bright natural light",
+            "modern_apartment": "high-end contemporary furniture, beige sofa, low profile coffee table, wool rug",
+            "coastal_vibe": "beach house style, light blue accents, rattan furniture, ocean view, natural textures",
+            "industrial_loft": "exposed brick walls, metal fixtures, leather sofa, concrete floors, pendant lighting",
+            "hamptons_style": "elegant coastal design, white wainscoting, blue and white color scheme, natural light, comfortable seating",
+            "scandinavian": "clean lines, light wood, neutral colors, cozy textiles, functional furniture",
+            "mid_century_modern": "retro 1950s style, wooden furniture, geometric patterns, bold colors, minimalist design",
+            "bohemian": "eclectic mix of patterns, colorful textiles, plants, vintage furniture, relaxed atmosphere"
+        }
+        
+        # 房间类型增强词典
+        room_keywords = {
+            "Kitchen": "kitchen interior, kitchen island, cabinets, stone benchtop, sink, tap, appliances, fridge space, cooking area",
+            "Bedroom": "bedroom interior, bed, wardrobe, bedside table, cozy, sleeping area",
+            "Bathroom": "bathroom interior, vanity, mirror, shower screen, tiles, toilet, basin",
+            "Living Room": "living room interior, sofa, coffee table, TV unit, lounge area",
+            "Dining Room": "dining room interior, dining table, dining chairs, pendant light"
         }
         
         # 获取基础 prompt
-        selected_prompt = style_prompts.get(style.lower(), "Modern minimalist interior") # 默认值
+        user_style = style_prompts.get(style.lower(), "Modern minimalist interior") # 默认值
         
-        # 组合最终 prompt，加入修复词汇
-        final_prompt = f"{selected_prompt}, interior design, 8k, photorealistic, keep original window size, maintain room structure, fully renovated, repaired walls, smooth drywall finish, fixed ceiling, flawless surfaces, completed construction"
+        # 获取房间专属关键词
+        specific_keywords = room_keywords.get(room_type, "interior room")
+        
+        # 构建最终 Prompt
+        # 格式：[风格] + [房间类型关键词] + [通用修饰词]
+        final_prompt = f"{user_style}, {specific_keywords}, interior design, 8k, photorealistic, keep original window size, maintain room structure, fully renovated"
         
         return final_prompt
     
@@ -200,6 +222,7 @@ def stage_image_sync(image_path: str, style: str, room_type: str = "living room"
 async def stage_image(
     image_file_path: str,
     style: str = "modern",
+    room_type: str = "Living Room",
     prompt: str = "",
     model_id: Optional[str] = None,
     version_id: Optional[str] = None
@@ -208,19 +231,8 @@ async def stage_image(
     兼容原有接口的异步函数
     """
     try:
-        # 从prompt中提取room_type，如果没有则使用默认值
-        room_type = "living room"  # 默认值
-        if prompt:
-            if "bedroom" in prompt.lower():
-                room_type = "bedroom"
-            elif "kitchen" in prompt.lower():
-                room_type = "kitchen"
-            elif "bathroom" in prompt.lower():
-                room_type = "bathroom"
-            elif "dining room" in prompt.lower():
-                room_type = "dining room"
-            elif "office" in prompt.lower():
-                room_type = "home office"
+        # 使用传入的room_type参数
+        room_type = room_type or "Living Room"  # 默认值
         
         # 执行虚拟软装
         generated_image_url = stage_image_sync(image_file_path, style, room_type)

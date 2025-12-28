@@ -17,6 +17,16 @@ const STYLE_MAPPING = {
   'bohemian': 'Bohemian (波西米亚风格)'
 };
 
+// 房间类型映射
+const ROOM_TYPE_MAPPING = {
+  'Living Room': 'Living Room (客厅)',
+  'Bedroom': 'Bedroom (卧室)',
+  'Kitchen': 'Kitchen (厨房)',
+  'Bathroom': 'Bathroom (浴室)',
+  'Dining Room': 'Dining Room (餐厅)',
+  'Empty Room': 'Empty Room (空房间)'
+};
+
 // 自定义图片对比组件
 const ImageCompare = ({
   leftImage,
@@ -95,6 +105,7 @@ const ImageCompare = ({
 export default function Home() {
   const [image, setImage] = useState<File | null>(null);
   const [style, setStyle] = useState<string>('modern_apartment');
+  const [roomType, setRoomType] = useState<string>('Living Room');
   const [loading, setLoading] = useState<boolean>(false);
   const [result, setResult] = useState<{ before: string; after: string } | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -194,10 +205,12 @@ export default function Home() {
       const formData = new FormData();
       formData.append('file', image);
       formData.append('style', style);
+      formData.append('room_type', roomType);
 
       console.log('开始发送请求到:', '/api/v1/stage_image');
       console.log('上传的图片信息:', image);
       console.log('选择的风格:', style);
+      console.log('选择的房间类型:', roomType);
 
       const response = await fetch('/api/v1/stage_image', {
         method: 'POST',
@@ -307,6 +320,25 @@ export default function Home() {
               <p className="text-sm text-gray-500">支持 JPG、PNG 等图片格式</p>
             </div>
           )}
+        </div>
+
+        {/* 房间类型选择 */}
+        <div className="mb-6">
+          <label htmlFor="roomType" className="block text-sm font-medium text-gray-700 mb-2">
+            房间类型
+          </label>
+          <select
+            id="roomType"
+            value={roomType}
+            onChange={(e) => setRoomType(e.target.value)}
+            className="w-full p-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+          >
+            {Object.entries(ROOM_TYPE_MAPPING).map(([key, value]) => (
+              <option key={key} value={key}>
+                {value}
+              </option>
+            ))}
+          </select>
         </div>
 
         {/* 风格选择 */}
