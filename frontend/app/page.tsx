@@ -225,8 +225,8 @@ export default function Home() {
         
         // 处理Replicate API限流和余额不足的情况
         if (errorMessage.includes('Request was throttled') || errorMessage.includes('rate limit')) {
-          // 设置60秒cooldown
-          setCooldown(60);
+          // 设置10秒cooldown
+          setCooldown(10);
           throw new Error('API请求频率过高，请稍后再试。系统限制为每分钟6次请求。');
         } else if (errorMessage.includes('credit') || errorMessage.includes('余额')) {
           throw new Error('API账户余额不足，请联系管理员充值。');
