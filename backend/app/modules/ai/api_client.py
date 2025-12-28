@@ -32,6 +32,10 @@ class InteriorDesignClient:
         try:
             logger.info(f"🎨 开始生成: {style} {room_type}")
             
+            # 标准化房间类型，确保判断逻辑一致
+            standardized_room_type = self._map_room_type(room_type)
+            logger.info(f"标准化后的房间类型: {standardized_room_type}")
+            
             # 确保文件存在
             if not os.path.exists(image_path):
                 raise FileNotFoundError(f"图片不存在: {image_path}")
@@ -64,13 +68,40 @@ class InteriorDesignClient:
             # 构建提示词
             # 强制加入保持结构的关键词
             user_style = self._build_prompt(style, room_type)
-            prompt = f"{user_style}, keep original window size, maintain room structure"
+            
+            # 为高结构化房间添加更严格的结构保护指令
+            if standardized_room_type in ["kitchen", "bathroom"]:
+                # 厨房和浴室需要更严格的结构保护
+                prompt = f"{user_style}, keep original window size, maintain room structure, preserve all existing cabinets, keep original countertops, maintain sink position, preserve tile patterns, do not change plumbing fixtures, only add decorative items on surfaces"
+            else:
+                # 其他房间使用常规保护指令
+                prompt = f"{user_style}, keep original window size, maintain room structure"
             
             # 明确禁止拆墙改窗的负向提示词
             negative_prompt = "structural changes, window changes, new windows, removing doors, remodeling walls, fake window, window on wall, curtains on solid wall, extra windows, illusionary window, window frame on wall, lowres, blurry, ugly, deformed, " + self._build_negative_prompt()
             
+            # 为厨房和浴室添加更严格的负面提示词
+            if standardized_room_type in ["kitchen", "bathroom"]:
+                negative_prompt += ", changing cabinets, replacing countertops, moving sink, altering tile patterns, changing plumbing fixtures, removing existing appliances, modifying cabinet doors"
+            
             logger.info(f"使用提示词: {prompt}")
             logger.info(f"使用负面提示词: {negative_prompt}")
+            
+            # --- 动态计算 prompt_strength ---
+            # 1. 设定默认基础值 (适合客厅、卧室等大面积需要软装的区域)
+            target_strength = 0.55
+            
+            # 2. 针对高结构化房间的强制降级 (最优先)
+            # 厨房和浴室结构不能动，只能在表面加装饰，所以给极低的值
+            if standardized_room_type in ["kitchen", "bathroom"]:
+                target_strength = 0.2  # 极端降低强度至0.2，AI几乎没有权限修改原图像素
+            
+            # 3. 针对特定风格的微调 (次优先)
+            # 如果不是厨卫，但是是遗产风格，稍微降低一点以保护石膏线
+            elif style.lower() == "au_heritage":
+                target_strength = 0.45
+            
+            logger.info(f"使用 prompt_strength: {target_strength}")
             
             # 调用Replicate API
             # 使用 adirik/interior-design 模型，使用最新的版本ID
@@ -85,8 +116,8 @@ class InteriorDesignClient:
                     "prompt": prompt,
                     
                     # 3. 【关键修改】破坏力参数 (0.0-1.0)
-                    # 设置为 0.35，意思是保留 65% 原图结构，只允许修改 35% 的软装
-                    "prompt_strength": 0.35,
+                    # 使用计算好的动态强度
+                    "prompt_strength": target_strength,
                     
                     # 4. 负向提示词：明确禁止拆墙改窗
                     "negative_prompt": negative_prompt,
@@ -154,7 +185,8 @@ class InteriorDesignClient:
         
         # 房间类型增强词典
         room_keywords = {
-            "Kitchen": "kitchen interior, kitchen island, cabinets, stone benchtop, sink, tap, appliances, fridge space, cooking area",
+            # 厨房提示词改为保守模式，只添加小物件，强调保持原样
+            "Kitchen": "keep existing cabinets unchanged, add coffee machine on counter, fruit bowl on island, decorative vase, kitchen accessories",
             "Bedroom": "bedroom interior, bed, wardrobe, bedside table, cozy, sleeping area",
             "Bathroom": "bathroom interior, vanity, mirror, shower screen, tiles, toilet, basin",
             "Living Room": "living room interior, sofa, coffee table, TV unit, lounge area",
